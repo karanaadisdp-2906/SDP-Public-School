@@ -3,99 +3,134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Portal & Photo Upload | SDP Public School</title>
+  <title>Staff Portal | SDP Public School</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background-color: #f4f6fb; color: #12203a; }
-    .wrap { max-width: 600px; margin: 24px auto; padding: 0 16px; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6fb; color: #12203a; }
+    .wrap { max-width: 520px; margin: 32px auto; padding: 0 16px; }
     .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
-    h2 { margin-top: 0; color: #0f294a; }
-    .form-group { margin-bottom: 16px; }
-    label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button { width: 100%; padding: 12px; border-radius: 8px; border: none; background-color: #0f294a; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
-    #uploadStatus { margin-top: 14px; font-size: 14px; color: #475569; }
-    .role-banner { background: #e2e8f0; padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; font-weight: 600; }
+    input, select, button { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f294a; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .hidden { display: none; }
+    .meta { font-size: 13px; color: #475569; margin-bottom: 12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
-      <div class="role-banner">
-        Logged in as: <span id="currentRoleText">Admin / Teacher</span>
-      </div>
+    <!-- 1. Staff Login Box -->
+    <div class="card" id="loginCard">
+      <h2>Staff / Admin Login</h2>
+      <input type="email" id="emailInput" placeholder="Staff Email" required />
+      <input type="password" id="passwordInput" placeholder="Password" required />
+      <button id="loginBtn">Login</button>
+      <p id="authMsg" class="meta"></p>
+    </div>
 
-      <h2>School Photo Upload</h2>
-      <p style="font-size: 13px; color: #64748b;">Apne phone se school events aur gallery ki photos upload karein.</p>
+    <!-- 2. Upload Box (Logged-in staff only) -->
+    <div class="card hidden" id="uploadCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0;">School Photo Upload</h2>
+        <button id="logoutBtn" style="width:auto; padding:6px 12px; margin:0; background:#475569;">Logout</button>
+      </div>
+      <p class="meta" id="userEmailText"></p>
 
       <form id="uploadForm">
-        <div class="form-group">
-          <label>Photo Select Karein</label>
-          <input type="file" id="photoInput" accept="image/*" capture="environment" required />
-        </div>
-
-        <div class="form-group">
-          <label>Category</label>
-          <select id="categoryInput">
-            <option value="Events">Events</option>
-            <option value="Sports">Sports</option>
-            <option value="Campus">Campus</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Caption (Description)</label>
-          <input type="text" id="captionInput" placeholder="Jaise: Annual Sports Day 2027" required />
-        </div>
-
+        <input type="file" id="photoInput" accept="image/*" capture="environment" required />
+        <select id="categoryInput">
+          <option value="Events">Events</option>
+          <option value="Sports">Sports</option>
+          <option value="Campus">Campus</option>
+        </select>
+        <input type="text" id="captionInput" placeholder="Caption (e.g. Annual Sports Day 2027)" required />
         <button type="submit" id="submitBtn">Upload Photo</button>
       </form>
-
-      <p id="uploadStatus"></p>
+      <p id="uploadStatus" class="meta"></p>
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqiQmOwDlB--x6BCsVnvj5SBqGo5d0meU",
+      authDomain: "sdp-public-school.firebaseapp.com",
+      projectId: "sdp-public-school",
+      storageBucket: "sdp-public-school.firebasestorage.app",
+      messagingSenderId: "74194913227",
+      appId: "1:74194913227:web:2eb5628c855a6968ef184e",
+      measurementId: "G-VNGJ8Q54RY"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
     const CLOUD_NAME = "heagv6ui";
     const UPLOAD_PRESET = "Gallery";
 
+    const loginCard = document.getElementById("loginCard");
+    const uploadCard = document.getElementById("uploadCard");
+    const authMsg = document.getElementById("authMsg");
+    const userEmailText = document.getElementById("userEmailText");
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      authMsg.textContent = "Checking...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        authMsg.textContent = "";
+      } catch (e) {
+        authMsg.textContent = "Login failed: " + e.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginCard.classList.add("hidden");
+        uploadCard.classList.remove("hidden");
+        userEmailText.textContent = `Logged in: ${user.email}`;
+      } else {
+        uploadCard.classList.add("hidden");
+        loginCard.classList.remove("hidden");
+        userEmailText.textContent = "";
+      }
+    });
+
     document.getElementById("uploadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!auth.currentUser) return;
 
-      const fileInput = document.getElementById("photoInput");
+      const file = document.getElementById("photoInput").files[0];
       const category = document.getElementById("categoryInput").value;
       const caption = document.getElementById("captionInput").value.trim();
       const statusText = document.getElementById("uploadStatus");
       const submitBtn = document.getElementById("submitBtn");
 
-      if (!fileInput.files[0]) {
-        statusText.textContent = "Kripya sabse pehle ek photo select karein.";
-        return;
-      }
-
-      statusText.textContent = "Photo upload ho rahi hai, kripya pratiksha karein...";
+      if (!file) return;
       submitBtn.disabled = true;
+      statusText.textContent = "Uploading...";
 
       const formData = new FormData();
-      formData.append("file", fileInput.files[0]);
+      formData.append("file", file);
       formData.append("upload_preset", UPLOAD_PRESET);
       formData.append("folder", `sdp-public-school/${category.toLowerCase()}`);
 
       try {
-        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
           method: "POST",
           body: formData
         });
-        const data = await response.json();
-
+        const data = await res.json();
         if (data.secure_url) {
-          statusText.innerHTML = `<strong>Success!</strong> Photo upload ho gayi hai.<br><a href="${data.secure_url}" target="_blank">View Uploaded Photo</a>`;
-          fileInput.value = "";
-          document.getElementById("captionInput").value = "";
+          statusText.innerHTML = `Uploaded! <a href="${data.secure_url}" target="_blank">View Photo</a> (${caption})`;
+          e.target.reset();
         } else {
-          statusText.textContent = "Upload failed: " + (data.error?.message || "Unknown error");
+          statusText.textContent = "Failed: " + (data.error?.message || "Error");
         }
-      } catch (error) {
-        statusText.textContent = "Network error: Upload nahi ho paya.";
+      } catch {
+        statusText.textContent = "Network error.";
       } finally {
         submitBtn.disabled = false;
       }
