@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Portal & Photo Upload | SDP Public School</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background-color: #f4f6fb; color: #12203a; }
+    .wrap { max-width: 600px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+    h2 { margin-top: 0; color: #0f294a; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { width: 100%; padding: 12px; border-radius: 8px; border: none; background-color: #0f294a; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+    #uploadStatus { margin-top: 14px; font-size: 14px; color: #475569; }
+    .role-banner { background: #e2e8f0; padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="role-banner">
+        Logged in as: <span id="currentRoleText">Admin / Teacher</span>
+      </div>
+
+      <h2>School Photo Upload</h2>
+      <p style="font-size: 13px; color: #64748b;">Apne phone se school events aur gallery ki photos upload karein.</p>
+
+      <form id="uploadForm">
+        <div class="form-group">
+          <label>Photo Select Karein</label>
+          <input type="file" id="photoInput" accept="image/*" capture="environment" required />
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <select id="categoryInput">
+            <option value="Events">Events</option>
+            <option value="Sports">Sports</option>
+            <option value="Campus">Campus</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Caption (Description)</label>
+          <input type="text" id="captionInput" placeholder="Jaise: Annual Sports Day 2027" required />
+        </div>
+
+        <button type="submit" id="submitBtn">Upload Photo</button>
+      </form>
+
+      <p id="uploadStatus"></p>
+    </div>
+  </div>
+
+  <script>
+    const CLOUD_NAME = "heagv6ui";
+    const UPLOAD_PRESET = "Gallery";
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const fileInput = document.getElementById("photoInput");
+      const category = document.getElementById("categoryInput").value;
+      const caption = document.getElementById("captionInput").value.trim();
+      const statusText = document.getElementById("uploadStatus");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (!fileInput.files[0]) {
+        statusText.textContent = "Kripya sabse pehle ek photo select karein.";
+        return;
+      }
+
+      statusText.textContent = "Photo upload ho rahi hai, kripya pratiksha karein...";
+      submitBtn.disabled = true;
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      formData.append("upload_preset", UPLOAD_PRESET);
+      formData.append("folder", `sdp-public-school/${category.toLowerCase()}`);
+
+      try {
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+
+        if (data.secure_url) {
+          statusText.innerHTML = `<strong>Success!</strong> Photo upload ho gayi hai.<br><a href="${data.secure_url}" target="_blank">View Uploaded Photo</a>`;
+          fileInput.value = "";
+          document.getElementById("captionInput").value = "";
+        } else {
+          statusText.textContent = "Upload failed: " + (data.error?.message || "Unknown error");
+        }
+      } catch (error) {
+        statusText.textContent = "Network error: Upload nahi ho paya.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
