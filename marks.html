@@ -1,0 +1,149 @@
+!DOCTYPE html
+html lang=en
+head
+  meta charset=UTF-8 
+  meta name=viewport content=width=device-width, initial-scale=1.0 
+  titleMarks &amp; Marksheet  SDP Public Schooltitle
+  style
+    body { font-family system-ui, sans-serif; margin 0; background #f4f6fb; color #12203a; }
+    .wrap { max-width 960px; margin 24px auto; padding 0 16px; }
+    .card { background #fff; border-radius 12px; padding 20px; box-shadow 0 6px 20px rgba(0,0,0,.06); }
+    .controls { display flex; flex-wrap wrap; gap 10px; margin-bottom 16px; }
+    select, input, button { padding 9px 12px; border-radius 8px; border 1px solid #cbd5e1; font-size 14px; }
+    button { background #0f294a; color #fff; border none; cursor pointer; font-weight 600; }
+    button.secondary { background #e2e8f0; color #0f294a; }
+    table { width 100%; border-collapse collapse; margin-top 10px; }
+    th, td { border 1px solid #dbe2ea; padding 10px; text-align left; }
+    th { background #0f294a; color #fff; }
+    .summary { display flex; flex-wrap wrap; gap 16px; margin-top 14px; font-weight 600; }
+    .staff-only { display none; margin-top 18px; padding-top 16px; border-top 2px dashed #cbd5e1; }
+    @media print { .controls, .staff-only, .no-print { display none !important; } body { background #fff; } }
+  style
+head
+body
+  div class=wrap
+    div class=card
+      h2SDP Public School — Student Marks Tableh2
+
+      div class=controls
+        select id=classFilter
+          option value=10-CClass 10-Coption
+          option value=9-AClass 9-Aoption
+        select
+        select id=examFilter
+          option value=Pre-Board 1Pre-Board 1option
+          option value=Half YearlyHalf Yearlyoption
+        select
+        input id=rollInput type=number placeholder=Roll No (e.g. 14) 
+        button id=loadBtn type=buttonLoad Marksbutton
+        button class=secondary type=button onclick=window.print()Print Marksheetbutton
+      div
+
+      div id=studentMetadiv
+
+      table
+        thead
+          tr
+            thSubjectth
+            thMax Marksth
+            thMarks Obtainedth
+            thStatusth
+          tr
+        thead
+        tbody id=marksBodytbody
+      table
+
+      div class=summary id=summaryBoxdiv
+
+      !-- Sirf Admin  Assigned Class Teacher ke liye --
+      div class=staff-only id=staffPanel
+        h3Teacher  Admin Entryh3
+        div class=controls
+          input id=editSubject placeholder=Subject (e.g. Science) 
+          input id=editMax type=number placeholder=Max (e.g. 80) 
+          input id=editObt type=number placeholder=Obtained (e.g. 70) 
+          button id=saveRowBtn type=buttonSave  Updatebutton
+        div
+      div
+    div
+  div
+
+  script
+     Demo data — baad mein FirestoreRealtime DB se replace karein
+    const SAMPLE = {
+      10-C_Pre-Board 1_14 {
+        name Karan Aditya,
+        subjects [
+          { name Mathematics, max 80, obt 72 },
+          { name Science, max 80, obt 70 },
+          { name Social Science, max 80, obt 56 },
+          { name English, max 80, obt 68 },
+          { name Hindi, max 80, obt 74 },
+          { name Artificial Intelligence (417), max 50, obt 46 }
+        ]
+      }
+    };
+
+     Role check ke baad teacheradmin ke liye 'staff' set karein
+    const ROLE = student;  admin  teacher  student
+    if (ROLE === admin  ROLE === teacher) {
+      document.getElementById(staffPanel).style.display = block;
+    }
+
+    function renderMarks() {
+      const cls = document.getElementById(classFilter).value;
+      const exam = document.getElementById(examFilter).value;
+      const roll = (document.getElementById(rollInput).value  14).trim();
+      const key = `${cls}_${exam}_${roll}`;
+      const record = SAMPLE[key];
+
+      const tbody = document.getElementById(marksBody);
+      const meta = document.getElementById(studentMeta);
+      const summary = document.getElementById(summaryBox);
+
+      if (!record) {
+        meta.innerHTML = `pNo record found for Roll ${roll} (${cls} - ${exam}).p`;
+        tbody.innerHTML = ;
+        summary.innerHTML = ;
+        return;
+      }
+
+      meta.innerHTML = `pstrongNamestrong ${record.name}  strongClassstrong ${cls}  strongRollstrong ${roll}  strongExamstrong ${exam}p`;
+
+      let totalMax = 0, totalObt = 0;
+      tbody.innerHTML = record.subjects.map(s = {
+        totalMax += s.max;
+        totalObt += s.obt;
+        const pct = (s.obt  s.max)  100;
+        const status = pct = 33  Pass  Needs Improvement;
+        return `trtd${s.name}tdtd${s.max}tdtd${s.obt}tdtd${status}tdtr`;
+      }).join();
+
+      const overallPct = totalMax  ((totalObt  totalMax)  100).toFixed(2)  0.00;
+      summary.innerHTML = `spanTotal ${totalObt}  ${totalMax}spanspanPercentage ${overallPct}%span`;
+    }
+
+    document.getElementById(loadBtn).addEventListener(click, renderMarks);
+
+    document.getElementById(saveRowBtn).addEventListener(click, () = {
+      if (ROLE !== admin && ROLE !== teacher) return;
+      const cls = document.getElementById(classFilter).value;
+      const exam = document.getElementById(examFilter).value;
+      const roll = (document.getElementById(rollInput).value  14).trim();
+      const key = `${cls}_${exam}_${roll}`;
+      const name = document.getElementById(editSubject).value.trim();
+      const max = Number(document.getElementById(editMax).value);
+      const obt = Number(document.getElementById(editObt).value);
+      if (!name  !max  Number.isNaN(obt)) return;
+
+      SAMPLE[key] = SAMPLE[key]  { name `Student ${roll}`, subjects [] };
+      const existing = SAMPLE[key].subjects.find(x = x.name.toLowerCase() === name.toLowerCase());
+      if (existing) { existing.max = max; existing.obt = obt; }
+      else { SAMPLE[key].subjects.push({ name, max, obt }); }
+      renderMarks();
+    });
+
+    renderMarks();
+  script
+body
+html
