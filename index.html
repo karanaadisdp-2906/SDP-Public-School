@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDP Public School - Narayanpur</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-row">
+      <div class="brand">SDP Public School</div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#academics">Academics</a>
+        <a href="#notices">Notices</a>
+        <a href="#admissions">Admissions</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>SDP Public School</h1>
+        <p>Education for brighter future</p>
+        <a class="btn" href="#admissions">Apply / Inquiry</a>
+      </div>
+    </section>
+
+    <section id="about" class="section container">
+      <h2>About SDP Public School</h2>
+      <p>Located in Narayanpur, SDP Public School is committed to academic excellence, discipline, sports, and holistic student growth.</p>
+    </section>
+
+    <section id="academics" class="section container">
+      <h2>Academics &amp; Streams</h2>
+      <div class="grid">
+        <div class="card"><h3>Foundational &amp; Primary</h3><p>Core literacy, numeracy, and activity-based learning.</p></div>
+        <div class="card"><h3>Secondary (Classes 9–10)</h3><p>Board exam preparation, labs, and structured assessments.</p></div>
+        <div class="card"><h3>Senior Secondary</h3><p>Science, Commerce, and Humanities pathways.</p></div>
+      </div>
+    </section>
+
+    <section id="notices" class="section container">
+      <h2>Notice Board</h2>
+      <ul id="notice-list" class="notices"></ul>
+    </section>
+
+    <section id="admissions" class="section container">
+      <h2>Admission Inquiry</h2>
+      <form id="inquiry-form" class="form-box">
+        <input type="text" id="student-name" placeholder="Student Name" required />
+        <input type="text" id="student-class" placeholder="Class Applying For (e.g., Class 11)" required />
+        <input type="tel" id="phone" placeholder="Parent Phone Number" required />
+        <button type="submit" class="btn">Submit Inquiry</button>
+        <p id="form-status" class="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">SDP Public School • Narayanpur • Education for brighter future</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
