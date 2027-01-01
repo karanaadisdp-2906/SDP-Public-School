@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Gallery — SDP Public School</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { DEFAULT: '#0f2342', dark: '#09162b', light: '#1c3a6b' },
+            gold: { DEFAULT: '#d4a017', light: '#f3d06b', soft: '#fef9e7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle card elevation and smooth image zoom */
+    .gallery-card img,
+    .gallery-card .artwork-frame {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-card:hover .artwork-frame {
+      transform: scale(1.04);
+    }
+    .gallery-caption {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
+  <!-- Top Academic Navigation -->
+  <header class="bg-navy text-white sticky top-0 z-30 shadow-md border-b border-gold/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/60 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3L2 8l10 5 10-5-10-5z" />
+            <path d="M6 10.5v6c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-6" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="font-bold text-sm sm:text-base tracking-tight truncate">SDP Public School</div>
+          <div class="text-[11px] text-gold-light/90 truncate">sdppublicschool.in</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
+        <a href="index.html" class="hover:text-gold-light transition-colors">Home</a>
+        <a href="about.html" class="hover:text-gold-light transition-colors">About</a>
+        <a href="admissions.html" class="hover:text-gold-light transition-colors">Admissions</a>
+        <a href="gallery.html" class="text-gold-light border-b-2 border-gold pb-1">Gallery</a>
+        <a href="contact.html" class="hover:text-gold-light transition-colors">Contact</a>
+      </nav>
+
+      <a
+        href="#upload-guide"
+        class="px-3.5 py-2 rounded-lg bg-gold text-navy-dark font-semibold text-xs sm:text-sm hover:bg-gold-light transition-colors shrink-0"
+      >
+        Add Photos
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-br from-navy-dark via-navy to-navy-light text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-gold/40 text-gold-light text-xs font-semibold tracking-wide uppercase mb-4">
+          Campus Memories
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+          School Photo <span class="text-gold-light">Gallery</span>
+        </h1>
+        <p class="mt-3 text-slate-200 text-sm sm:text-base leading-relaxed">
+          Explore moments from our campus life, annual celebrations, inter-house sports, science laboratories, and academic achievements at SDP Public School.
+        </p>
+      </div>
+      <div class="flex items-center gap-4 text-sm bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-3.5 self-start md:self-auto">
+        <div>
+          <div id="totalCount" class="text-2xl font-bold text-gold-light">8</div>
+          <div class="text-xs text-slate-200">Featured Photos</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+          <div class="text-2xl font-bold text-white">5</div>
+          <div class="text-xs text-slate-200">Categories</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Gallery Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <!-- Filter Tabs & Search -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div id="filterTabs" role="tablist" aria-label="Gallery categories" class="flex flex-wrap gap-2">
+        <!-- Populated by JS -->
+      </div>
+      <div class="text-xs sm:text-sm text-slate-500" id="statusText">Showing all 8 photos</div>
+    </div>
+
+    <!-- Responsive Photo Grid -->
+    <section
+      id="galleryGrid"
+      aria-label="School photos"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+    ></section>
+
+    <!-- GitHub Repository Upload Instructions Note -->
+    <section
+      id="upload-guide"
+      class="mt-16 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+    >
+      <div class="bg-navy text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-gold/20 border border-gold/50 flex items-center justify-center text-gold-light font-bold text-sm">
+            Git
+          </span>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold">How to Add Real Photos in GitHub Pages</h2>
+            <p class="text-xs text-slate-300">Repository: karanaadisdp-2906/SDP-Public-School</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="copySnippetBtn"
+          class="px-3.5 py-1.5 rounded-lg bg-gold text-navy-dark text-xs font-semibold hover:bg-gold-light transition-colors"
+        >
+          Copy JSON Entry
+        </button>
+      </div>
+
+      <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <ol class="space-y-3 text-sm text-slate-700 list-decimal list-inside">
+          <li>
+            Create an <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">assets/gallery/</code> folder inside your <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">SDP-Public-School</code> repository.
+          </li>
+          <li>
+            Upload compressed <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">.jpg</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">.webp</code> photos (ideally 1200×800px, under 300 KB each) using <strong>Add file → Upload files</strong>.
+          </li>
+          <li>
+            Open <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">gallery.html</code> and add a new object to the <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">GALLERY_ITEMS</code> array with its <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">src</code> path and category.
+          </li>
+          <li>
+            Commit to <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">main</code> — GitHub Pages will publish it automatically on <code class="px-1.5 py-0.5 rounded bg-slate-100 text-navy font-mono text-xs">sdppublicschool.in/gallery.html</code>.
+          </li>
+        </ol>
+
+        <div class="bg-navy-dark text-slate-100 rounded-xl p-4 font-mono text-xs overflow-x-auto border border-slate-800">
+<pre id="snippetCode">{
+  id: "annual-day-2027",
+  title: "Annual Prize Distribution",
+  category: "Events",
+  date: "January 2027",
+  src: "assets/gallery/annual-day.jpg",
+  caption: "Students receiving merit certificates in the main auditorium."
+}</pre>
+        </div>
+      </div>
+      <div id="copyFeedback" class="px-6 pb-4 text-xs text-emerald-700 font-medium hidden">
+        Copied gallery item snippet to clipboard.
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div
+    id="lightboxModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightboxTitle"
+    class="fixed inset-0 z-50 hidden bg-navy-dark/90 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
+  >
+    <div class="relative w-full max-w-4xl bg-white rounded-2xl overflow-hidden shadow-2xl border border-gold/30">
+      <!-- Close Button -->
+      <button
+        type="button"
+        id="closeLightboxBtn"
+        aria-label="Close photo viewer"
+        class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-navy/85 text-white hover:bg-navy flex items-center justify-center transition-colors"
+      >
+        ✕
+      </button>
+
+      <!-- Image / Artwork Stage -->
+      <div class="relative bg-navy-dark flex items-center justify-center min-h-[280px] sm:min-h-[420px]">
+        <button
+          type="button"
+          id="prevLightboxBtn"
+          aria-label="Previous photo"
+          class="absolute left-3 z-20 w-11 h-11 rounded-full bg-white/90 text-navy font-bold hover:bg-gold-light transition-colors shadow"
+        >
+          ‹
+        </button>
+
+        <div id="lightboxStage" class="w-full h-full flex items-center justify-center p-4 sm:p-6"></div>
+
+        <button
+          type="button"
+          id="nextLightboxBtn"
+          aria-label="Next photo"
+          class="absolute right-3 z-20 w-11 h-11 rounded-full bg-white/90 text-navy font-bold hover:bg-gold-light transition-colors shadow"
+        >
+          ›
+        </button>
+      </div>
+
+      <!-- Caption Bar -->
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="lightboxCategory" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold/15 text-navy border border-gold/40"></span>
+            <span id="lightboxDate" class="text-xs text-slate-500"></span>
+          </div>
+          <h3 id="lightboxTitle" class="text-lg sm:text-xl font-bold text-navy mt-1.5"></h3>
+          <p id="lightboxCaption" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <div id="lightboxCounter" class="text-xs font-semibold text-slate-500 shrink-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-navy text-slate-300 py-8 px-4 sm:px-6 lg:px-8 mt-12 border-t border-gold/30">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div>© <span id="year"></span> SDP Public School. All rights reserved.</div>
+      <div class="text-gold-light">Hosted on GitHub Pages · sdppublicschool.in</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const CATEGORIES = ['All', 'Campus', 'Events', 'Sports', 'Labs & Academics'];
+
+      // Gallery items: replace `src` with real paths under `assets/gallery/` once uploaded.
+      const GALLERY_ITEMS = [
+        {
+          id: 'main-campus',
+          title: 'Main Academic Block',
+          category: 'Campus',
+          date: 'October 2026',
+          src: 'assets/gallery/main-campus.jpg',
+          caption: 'Morning view of the main school building, landscaped courtyard, and assembly quadrangle.',
+          theme: 'campus'
+        },
+        {
+          id: 'morning-assembly',
+          title: 'Morning Prayer Assembly',
+          category: 'Events',
+          date: 'November 2026',
+          src: 'assets/gallery/morning-assembly.jpg',
+          caption: 'Students and faculty gathering for daily pledge, thought of the day, and announcements.',
+          theme: 'assembly'
+        },
+        {
+          id: 'annual-sports-meet',
+          title: 'Inter-House Athletics Meet',
+          category: 'Sports',
+          date: 'December 2026',
+          src: 'assets/gallery/sports-meet.jpg',
+          caption: 'Relay finals and track events representing our four houses on the school ground.',
+          theme: 'sports'
+        },
+        {
+          id: 'physics-lab',
+          title: 'Physics & Optics Laboratory',
+          category: 'Labs & Academics',
+          date: 'September 2026',
+          src: 'assets/gallery/physics-lab.jpg',
+          caption: 'Class 10 and senior secondary learners conducting hands-on refraction experiments.',
+          theme: 'lab'
+        },
+        {
+          id: 'library-wing',
+          title: 'Central Reading Library',
+          category: 'Campus',
+          date: 'August 2026',
+          src: 'assets/gallery/library.jpg',
+          caption: 'Quiet study tables, reference encyclopedias, and Olympiad preparation shelves.',
+          theme: 'library'
+        },
+        {
+          id: 'science-exhibition',
+          title: 'Annual Science Exhibition',
+          category: 'Events',
+          date: 'November 2026',
+          src: 'assets/gallery/science-expo.jpg',
+          caption: 'Working models on renewable energy, robotics, and sustainable agriculture.',
+          theme: 'expo'
+        },
+        {
+          id: 'basketball-court',
+          title: 'Basketball & Fitness Court',
+          category: 'Sports',
+          date: 'October 2026',
+          src: 'assets/gallery/basketball.jpg',
+          caption: 'Afternoon coaching drills focusing on teamwork, agility, and sportsmanship.',
+          theme: 'sports'
+        },
+        {
+          id: 'computer-lab',
+          title: 'Computer Science & Coding Lab',
+          category: 'Labs & Academics',
+          date: 'December 2026',
+          src: 'assets/gallery/computer-lab.jpg',
+          caption: 'Students practicing web development, Python basics, and digital literacy.',
+          theme: 'lab'
+        }
+      ];
+
+      let activeCategory = 'All';
+      let visibleItems = [...GALLERY_ITEMS];
+      let lightboxIndex = 0;
+
+      const filterTabsEl = document.getElementById('filterTabs');
+      const galleryGridEl = document.getElementById('galleryGrid');
+      const statusTextEl = document.getElementById('statusText');
+      const totalCountEl = document.getElementById('totalCount');
+
+      const modalEl = document.getElementById('lightboxModal');
+      const stageEl = document.getElementById('lightboxStage');
+      const titleEl = document.getElementById('lightboxTitle');
+      const categoryEl = document.getElementById('lightboxCategory');
+      const dateEl = document.getElementById('lightboxDate');
+      const captionEl = document.getElementById('lightboxCaption');
+      const counterEl = document.getElementById('lightboxCounter');
+
+      document.getElementById('year').textContent = new Date().getFullYear();
+      totalCountEl.textContent = String(GALLERY_ITEMS.length);
+
+      /**
+       * Generates crisp inline SVG artwork so every card renders immediately
+       * without broken external image URLs.
+       */
+      function createPlaceholderSvg(item) {
+        const accents = {
+          campus: '#d4a017',
+          assembly: '#f3d06b',
+          sports: '#38bdf8',
+          lab: '#34d399',
+          library: '#fbbf24',
+          expo: '#a78bfa'
+        };
+        const accent = accents[item.theme] || '#d4a017';
+
+        return `
+          <svg class="artwork-frame w-full h-full object-cover" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(item.title)}">
+            <defs>
+              <linearGradient id="bg-${item.id}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#09162b" />
+                <stop offset="65%" stop-color="#0f2342" />
+                <stop offset="100%" stop-color="#1c3a6b" />
+              </linearGradient>
+            </defs>
+            <rect width="600" height="400" fill="url(#bg-${item.id})" />
+            <circle cx="515" cy="85" r="54" fill="${accent}" fill-opacity="0.18" />
+            <path d="M0 325 Q150 285 300 325 T600 315 L600 400 L0 400 Z" fill="#ffffff" fill-opacity="0.06" />
+            <!-- Academic emblem motif -->
+            <rect x="210" y="105" width="180" height="120" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="${accent}" stroke-opacity="0.6" stroke-width="2" />
+            <polygon points="300,66 196,114 300,162 404,114" fill="${accent}" fill-opacity="0.9" />
+            <rect x="242" y="182" width="116" height="10" rx="5" fill="#ffffff" fill-opacity="0.7" />
+            <rect x="266" y="201" width="68" height="8" rx="4" fill="${accent}" fill-opacity="0.8" />
+            <text x="300" y="276" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="700">${escapeHtml(item.title)}</text>
+            <text x="300" y="304" text-anchor="middle" fill="${accent}" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeHtml(item.category.toUpperCase())} · ${escapeHtml(item.date)}</text>
+          </svg>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderTabs() {
+        filterTabsEl.innerHTML = '';
+        CATEGORIES.forEach((cat) => {
+          const isActive = cat === activeCategory;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.role = 'tab';
+          btn.ariaSelected = String(isActive);
+          btn.textContent = cat;
+          btn.className = isActive
+            ? 'px-4 py-2 rounded-xl bg-navy text-white text-sm font-semibold shadow-sm transition-colors'
+            : 'px-4 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-navy/40 hover:text-navy text-sm font-medium transition-colors';
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderTabs();
+            renderGallery();
+          });
+          filterTabsEl.appendChild(btn);
+        });
+      }
+
+      function renderGallery() {
+        visibleItems =
+          activeCategory === 'All'
+            ? [...GALLERY_ITEMS]
+            : GALLERY_ITEMS.filter((item) => item.category === activeCategory);
+
+        statusTextEl.textContent =
+          activeCategory === 'All'
+            ? `Showing all ${visibleItems.length} photos`
+            : `Showing ${visibleItems.length} photo${visibleItems.length === 1 ? '' : 's'} in ${activeCategory}`;
+
+        galleryGridEl.innerHTML = '';
+
+        visibleItems.forEach((item, index) => {
+          const card = document.createElement('article');
+          card.className =
+            'gallery-card group relative bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-shadow cursor-pointer flex flex-col';
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `Open ${item.title} in lightbox`);
+
+          card.innerHTML = `
+            <div class="relative aspect-[3/2] w-full overflow-hidden bg-navy-dark">
+              ${createPlaceholderSvg(item)}
+              <img
+                src="${escapeHtml(item.src)}"
+                alt="${escapeHtml(item.title)}"
+                loading="lazy"
+                class="hidden w-full h-full object-cover"
+                onload="this.classList.remove('hidden'); this.previousElementSibling.classList.add('hidden');"
+                onerror="this.remove();"
+              />
+              <!-- Hover Caption Overlay -->
+              <div class="gallery-caption absolute inset-0 bg-gradient-to-t from-navy-dark/95 via-navy-dark/45 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 flex flex-col justify-end p-4 text-white">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-gold-light">${escapeHtml(item.date)}</span>
+                <p class="text-xs text-slate-100 mt-1 line-clamp-2">${escapeHtml(item.caption)}</p>
+              </div>
+            </div>
+            <div class="p-4 flex items-start justify-between gap-2 flex-1">
+              <div>
+                <h2 class="font-semibold text-navy text-sm sm:text-base leading-snug group-hover:text-navy-light transition-colors">
+                  ${escapeHtml(item.title)}
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">${escapeHtml(item.date)}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gold-soft text-navy border border-gold/40 shrink-0">
+                ${escapeHtml(item.category)}
+              </span>
+            </div>
+          `;
+
+          const openHandler = () => openLightbox(index);
+          card.addEventListener('click', openHandler);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openHandler();
+            }
+          });
+
+          galleryGridEl.appendChild(card);
+        });
+      }
+
+      function openLightbox(index) {
+        if (!visibleItems.length) return;
+        lightboxIndex = (index + visibleItems.length) % visibleItems.length;
+        const item = visibleItems[lightboxIndex];
+
+        stageEl.innerHTML = `
+          <div class="w-full max-w-3xl aspect-[3/2] rounded-xl overflow-hidden shadow-lg relative">
+            ${createPlaceholderSvg(item)}
+            <img
+              src="${escapeHtml(item.src)}"
+              alt="${escapeHtml(item.title)}"
+              class="hidden w-full h-full object-contain bg-black"
+              onload="this.classList.remove('hidden'); this.previousElementSibling.classList.add('hidden');"
+              onerror="this.remove();"
+            />
+          </div>
+        `;
+
+        titleEl.textContent = item.title;
+        categoryEl.textContent = item.category;
+        dateEl.textContent = item.date;
+        captionEl.textContent = item.caption;
+        counterEl.textContent = `${lightboxIndex + 1} / ${visibleItems.length}`;
+
+        modalEl.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeLightbox() {
+        modalEl.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+      document.getElementById('prevLightboxBtn').addEventListener('click', () => openLightbox(lightboxIndex - 1));
+      document.getElementById('nextLightboxBtn').addEventListener('click', () => openLightbox(lightboxIndex + 1));
+
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (modalEl.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') openLightbox(lightboxIndex - 1);
+        if (e.key === 'ArrowRight') openLightbox(lightboxIndex + 1);
+      });
+
+      document.getElementById('copySnippetBtn').addEventListener('click', () => {
+        const text = document.getElementById('snippetCode').textContent;
+        const feedback = document.getElementById('copyFeedback');
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          feedback.classList.remove('hidden');
+          setTimeout(() => feedback.classList.add('hidden'), 2500);
+        } catch (err) {
+          feedback.textContent = 'Select and copy the snippet manually from the box above.';
+          feedback.classList.remove('hidden');
+        }
+      });
+
+      renderTabs();
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>
